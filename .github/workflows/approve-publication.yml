@@ -1,0 +1,39 @@
+# Adds an article to the site when its issue is closed as completed.
+# Only issues opened by the monthly check count: anyone can open an issue in a public repository.
+name: Añadir publicación aprobada
+on:
+  issues:
+    types: [closed]
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+jobs:
+  approve:
+    if: >-
+      github.event.issue.state_reason == 'completed' &&
+      github.event.issue.user.login == 'github-actions[bot]' &&
+      contains(github.event.issue.labels.*.name, 'publication')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      # Two approvals can arrive together: start again from the latest list if the push is refused.
+      - env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python3 tools/publications.py approved
+            git diff --quiet && exit 0
+            git commit -qam "Añadir publicación aprobada"
+            git push -q origin HEAD:main && exit 0
+            sleep $((i * 3))
+          done
+          exit 1
+  publish:
+    needs: approve
+    uses: ./.github/workflows/publish.yml

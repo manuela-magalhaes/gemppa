@@ -1,0 +1,33 @@
+# On the 1st of each month, looks for new articles by the members.
+# MODE review: each article waits for approval in an issue. MODE add: articles go straight to the site.
+name: Buscar publicaciones nuevas
+on:
+  schedule:
+    - cron: "23 6 1 * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+  pages: write
+  id-token: write
+env:
+  MODE: review
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - run: python3 tools/publications.py "$MODE" | tee "$GITHUB_STEP_SUMMARY"
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+      # The monthly commit also stops GitHub from switching off the schedule after 60 days without activity.
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --quiet || { git commit -am "Revisión mensual de publicaciones"; git push; }
+  publish:
+    needs: check
+    uses: ./.github/workflows/publish.yml
