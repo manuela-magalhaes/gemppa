@@ -3,7 +3,7 @@
 // Members: MM Magalhães, MA Arespa, SD Drews, JG González-Alegre, AL Lozano Peña, IM Mauerer.
 // Areas: growth, env, intl, policy, methods.
 // Date of the last automatic check. Shown on the page; null shows nothing.
-const PUBS_CHECKED = null;
+const PUBS_CHECKED = "2026-12-24";
 const PUBS = [
 {"y":2026,"t":"Optimal fiscal policy in the presence of consumption externalities: The case for a Universal Basic Income?","a":"M. Arespa, E. del Rey","j":"Journal of Macroeconomics, 90","u":"https://doi.org/10.1016/j.jmacro.2026.103821","m":["MA"],"k":["policy","growth"]},
 {"y":2026,"t":"Economic Transformations Through Production Relocation: Insights from the US-China Dynamic","a":"Ó. Afonso, M. Magalhães","j":"Open Economies Review, 37","u":"https://doi.org/10.1007/s11079-025-09829-1","m":["MM"],"k":["intl","growth"]},
